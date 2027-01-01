@@ -31,7 +31,7 @@ jobs:
 
       - name: Run unit tests (dates, streaks, missed-day reset, validation)
         run: |
-          npx tsc --outDir dist-tests --module commonjs --target es2022 --moduleResolution node --esModuleInterop --strict --skipLibCheck src/types/habit.ts src/theme/theme.ts src/utils/dates.ts src/utils/streaks.ts src/utils/validation.ts
+          npx tsc --ignoreConfig --ignoreDeprecations 6.0 --outDir dist-tests --module commonjs --target es2022 --moduleResolution node --esModuleInterop --strict --skipLibCheck src/types/habit.ts src/theme/theme.ts src/utils/dates.ts src/utils/streaks.ts src/utils/validation.ts
           node --test tests/logic.test.mjs
 
       - name: Build Android JS bundle
