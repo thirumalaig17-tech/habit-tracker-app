@@ -105,9 +105,9 @@ async function main() {
     await page.getByText('Please enter a habit name.').waitFor({ timeout: 5000 });
 
     // Submit case/space-insensitive duplicate
-    const nameInput = page.getByLabel('Habit name');
+    const nameInput = page.getByRole('textbox', { name: 'Habit name', exact: true });
     await nameInput.fill('  drink   WATER ');
-    await page.getByRole('button', { name: 'Create Habit' }).click();
+    await page.getByRole('button', { name: 'Create Habit', exact: true }).click();
     await page.getByText('A habit with this name already exists.').waitFor({ timeout: 5000 });
     await page.waitForTimeout(250);
     await page.screenshot({
@@ -117,10 +117,10 @@ async function main() {
 
     // 4. Create valid habit + mark done + reload page to verify persistence
     await nameInput.fill('Evening Run');
-    await page.getByLabel('Daily target').fill('5');
-    await page.getByLabel('Unit').fill('km');
-    await page.getByRole('radio', { name: 'Rose colour' }).click();
-    await page.getByRole('button', { name: 'Create Habit' }).click();
+    await page.getByRole('textbox', { name: 'Daily target', exact: true }).fill('5');
+    await page.getByRole('textbox', { name: 'Unit', exact: true }).fill('km');
+    await page.getByRole('radio', { name: 'Rose colour', exact: true }).click();
+    await page.getByRole('button', { name: 'Create Habit', exact: true }).click();
     await page.getByText('Evening Run').waitFor({ timeout: 5000 });
 
     // Mark Evening Run and Morning Walk done for today
