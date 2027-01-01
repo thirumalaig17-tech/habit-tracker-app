@@ -65,7 +65,7 @@ async function main() {
 
     await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 60000 });
     await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()));
-    await page.getByText('Drink Water').waitFor({ timeout: 15000 });
+    await page.getByText('Drink Water').first().waitFor({ timeout: 15000 });
     await page.waitForTimeout(400);
 
     // 1. Initial Today Screen (starter habits with active streak, pending, and missed-day reset)
@@ -83,7 +83,7 @@ async function main() {
 
     // 2. Weekly View tab (7-day matrix)
     await page.getByRole('tab', { name: /Weekly/i }).click();
-    await page.getByText('Weekly View').waitFor({ timeout: 10000 });
+    await page.getByText('Weekly View').first().waitFor({ timeout: 10000 });
     await page.waitForTimeout(400);
     await checkNoHorizontalOverflow(page, 'weekly-view');
     await page.screenshot({
@@ -93,22 +93,22 @@ async function main() {
 
     // Return to Today tab
     await page.getByRole('tab', { name: /Today/i }).click();
-    await page.getByText('Daily Habits').waitFor({ timeout: 10000 });
+    await page.getByText('Daily Habits').first().waitFor({ timeout: 10000 });
     await page.waitForTimeout(300);
 
     // 3. Input validation: empty name AND duplicate name
     await page.getByRole('button', { name: 'Add habit' }).click();
-    await page.getByText('Add New Habit').waitFor({ timeout: 5000 });
+    await page.getByText('Add New Habit').first().waitFor({ timeout: 5000 });
 
     // Submit empty name
-    await page.getByRole('button', { name: 'Create Habit' }).click();
-    await page.getByText('Please enter a habit name.').waitFor({ timeout: 5000 });
+    await page.getByRole('button', { name: 'Create Habit', exact: true }).click();
+    await page.getByText('Please enter a habit name.').first().waitFor({ timeout: 5000 });
 
     // Submit case/space-insensitive duplicate
     const nameInput = page.getByRole('textbox', { name: 'Habit name', exact: true });
     await nameInput.fill('  drink   WATER ');
     await page.getByRole('button', { name: 'Create Habit', exact: true }).click();
-    await page.getByText('A habit with this name already exists.').waitFor({ timeout: 5000 });
+    await page.getByText('A habit with this name already exists.').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(250);
     await page.screenshot({
       path: path.join(outDir, '03-add-habit-validation.png'),
@@ -121,17 +121,17 @@ async function main() {
     await page.getByRole('textbox', { name: 'Unit', exact: true }).fill('km');
     await page.getByRole('radio', { name: 'Rose colour', exact: true }).click();
     await page.getByRole('button', { name: 'Create Habit', exact: true }).click();
-    await page.getByText('Evening Run').waitFor({ timeout: 5000 });
+    await page.getByText('Evening Run').first().waitFor({ timeout: 5000 });
 
     // Mark Evening Run and Morning Walk done for today
-    await page.getByRole('button', { name: 'Complete Evening Run today' }).click();
-    await page.getByRole('button', { name: 'Complete Morning Walk today' }).click();
+    await page.getByRole('button', { name: 'Complete Evening Run today', exact: true }).click();
+    await page.getByRole('button', { name: 'Complete Morning Walk today', exact: true }).click();
     await page.waitForTimeout(400);
 
     // Verify persistence across full app reload (closing & reopening)
     await page.reload({ waitUntil: 'networkidle', timeout: 60000 });
     await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()));
-    await page.getByText('Evening Run').waitFor({ timeout: 15000 });
+    await page.getByText('Evening Run').first().waitFor({ timeout: 15000 });
     await page.waitForTimeout(400);
     const afterReloadBody = await page.textContent('body');
     assert.match(afterReloadBody, /Evening Run/, 'New habit did not persist after reload');
@@ -145,8 +145,8 @@ async function main() {
     });
 
     // 5. Delete confirmation modal (Cancel keeps habit, Confirm removes & persists)
-    await page.getByRole('button', { name: 'Delete Read Book' }).click();
-    await page.getByText('Delete Habit?').waitFor({ timeout: 5000 });
+    await page.getByRole('button', { name: 'Delete Read Book', exact: true }).click();
+    await page.getByText('Delete Habit?').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(250);
     await page.screenshot({
       path: path.join(outDir, '05-delete-confirmation.png'),
@@ -154,23 +154,23 @@ async function main() {
     });
 
     // Cancel keeps habit
-    await page.getByRole('button', { name: 'Cancel delete' }).click();
+    await page.getByRole('button', { name: 'Cancel delete', exact: true }).click();
     await page.waitForTimeout(250);
-    assert.equal(await page.getByText('Read Book').isVisible(), true, 'Cancel deleted habit!');
+    assert.equal(await page.getByText('Read Book').first().isVisible(), true, 'Cancel deleted habit!');
 
     // Confirm delete removes habit permanently
-    await page.getByRole('button', { name: 'Delete Read Book' }).click();
-    await page.getByText('Delete Habit?').waitFor({ timeout: 5000 });
-    await page.getByRole('button', { name: 'Confirm delete' }).click();
+    await page.getByRole('button', { name: 'Delete Read Book', exact: true }).click();
+    await page.getByText('Delete Habit?').first().waitFor({ timeout: 5000 });
+    await page.getByRole('button', { name: 'Confirm delete', exact: true }).click();
     await page.waitForTimeout(400);
     await page.reload({ waitUntil: 'networkidle', timeout: 60000 });
-    await page.getByText('Evening Run').waitFor({ timeout: 15000 });
+    await page.getByText('Evening Run').first().waitFor({ timeout: 15000 });
     const afterDeleteCount = await page.getByText('Read Book').count();
     assert.equal(afterDeleteCount, 0, 'Deleted habit reappeared after reload!');
 
     // 6. Missed-day streak reset live check on Weekly tab
     await page.getByRole('tab', { name: /Weekly/i }).click();
-    await page.getByText('Weekly View').waitFor({ timeout: 10000 });
+    await page.getByText('Weekly View').first().waitFor({ timeout: 10000 });
     await page.waitForTimeout(300);
 
     // Uncheck yesterday & today for Morning Walk -> streak must reset to 0 days
