@@ -22,13 +22,14 @@ export function AppNavigator() {
             backgroundColor: theme.colors.surface,
             borderTopColor: theme.colors.border,
             borderTopWidth: 1,
-            height: 62,
+            height: 68,
             paddingTop: 6,
-            paddingBottom: 8,
+            paddingBottom: 10,
           },
           tabBarLabelStyle: {
             fontSize: 12,
             fontWeight: '600',
+            lineHeight: 16,
           },
           tabBarIcon: ({ focused, color, size }) => {
             if (route.name === 'Today') {

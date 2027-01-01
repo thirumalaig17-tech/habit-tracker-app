@@ -148,7 +148,7 @@ export function HabitCard({
                 { color: isDoneToday ? habit.color : theme.colors.textSecondary },
               ]}
             >
-              {isDoneToday ? 'Done' : 'Mark Done'}
+              {isDoneToday ? 'Done' : 'To do'}
             </Text>
           </Pressable>
         </View>
@@ -263,31 +263,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: theme.spacing.sm,
+    gap: 6,
     marginTop: theme.spacing.md,
   },
   streakBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
   streakBadgeText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
   },
   bestBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
   },
   bestBadgeText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
   },
   statusPill: {
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusPillText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
   },
   weekStrip: {
