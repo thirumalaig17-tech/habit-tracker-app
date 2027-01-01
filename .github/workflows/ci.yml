@@ -1,0 +1,70 @@
+name: Build, Test & Screenshot Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies (fresh clone)
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript strict typecheck
+        run: npx tsc --noEmit
+
+      - name: Run unit tests (dates, streaks, missed-day reset, validation)
+        run: |
+          npx tsc --outDir dist-tests --module commonjs --target es2022 --moduleResolution node --esModuleInterop --strict --skipLibCheck src/types/habit.ts src/theme/theme.ts src/utils/dates.ts src/utils/streaks.ts src/utils/validation.ts
+          node --test tests/logic.test.mjs
+
+      - name: Build Android JS bundle
+        run: npx expo export --platform android --output-dir dist-android
+
+      - name: Build Web bundle
+        run: npx expo export --platform web --output-dir dist-web
+
+      - name: Verify persistence, validation, delete modal, missed-day reset & capture screenshots
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_GC: '1'
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install chromium
+          npx playwright install-deps chromium
+          node scripts/verify-and-screenshot.mjs
+
+      - name: Upload screenshots artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-screenshots
+          path: screenshots/
+          retention-days: 14
+
+      - name: Commit verified screenshots to repository
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update verified app screenshots [skip ci]"
+            git push
+          else
+            echo "Screenshots are already up to date."
+          fi
